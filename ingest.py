@@ -13,10 +13,12 @@ import re
 import fitz  # PyMuPDF
 from langchain.schema import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_ollama import OllamaEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 
-EMBEDDING_MODEL = "nomic-embed-text"
+# Runs locally inside the container — no external server required.
+# "all-MiniLM-L6-v2" is small, fast, and free (~90MB download on first run).
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
 
@@ -76,15 +78,8 @@ def load_and_split_pdf(pdf_path: str):
 
 
 def build_vector_store(chunks, persist_path: str = None):
-    """Embed chunks locally via Ollama and store them in a FAISS index."""
-    embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
-
-    # Pre-check: confirm Ollama is reachable before hitting FAISS
-    test = embeddings.embed_documents([chunks[0].page_content])
-    if not test:
-        raise ValueError(
-            "Ollama returned no embeddings — make sure it is running: ollama serve"
-        )
+    """Embed chunks locally via a Hugging Face model and store in a FAISS index."""
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
 
     vector_store = FAISS.from_documents(chunks, embeddings)
 
@@ -96,7 +91,7 @@ def build_vector_store(chunks, persist_path: str = None):
 
 def load_vector_store(persist_path: str):
     """Reload a previously saved FAISS index from disk."""
-    embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
     return FAISS.load_local(
         persist_path,
         embeddings,
