@@ -6,3 +6,4 @@ pypdf==5.1.0
 PyMuPDF
 langchain-huggingface
 sentence-transformers
+langchain-groq
