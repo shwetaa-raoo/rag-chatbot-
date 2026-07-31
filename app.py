@@ -16,7 +16,7 @@ from rag_chain import answer_question
 
 st.set_page_config(page_title="Document AI Assistant", page_icon="📄")
 st.title("📄 Document-Based AI Assistant")
-st.caption("Runs fully locally with Ollama — no API keys, no cloud calls.")
+st.caption("Powered by Groq — fast, free-tier cloud inference.")
 
 # --- Session state setup ---
 if "vector_store" not in st.session_state:
